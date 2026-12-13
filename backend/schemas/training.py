@@ -98,3 +98,56 @@ class ModelArtifactMetadata(BaseModel):
     class_labels: list[str] | None = None
     primary_metric_name: str
     primary_score: float | None = None
+
+
+class ModelsListResponse(BaseModel):
+    """Response containing available registered models filtered or grouped by task."""
+
+    task_type: TaskType | None = None
+    models: list[ModelInfo] | None = None
+    by_task: dict[str, list[ModelInfo]]
+
+
+class SingleTrainRequest(BaseModel):
+    """Request payload for training a single model."""
+
+    dataset_id: str = Field(..., min_length=1)
+    target_column: str = Field(..., min_length=1)
+    task_type: TaskType
+    model_key: str = Field(..., min_length=1)
+    test_size: float = Field(default=0.2, ge=0.1, le=0.5)
+
+
+class SingleTrainResponse(BaseModel):
+    """Response returned after Single Model training and artifact persistence."""
+
+    model_id: str
+    dataset_id: str
+    target_column: str
+    task_type: TaskType
+    mode: Literal["single"] = "single"
+    feature_schema: list[FeatureSpec]
+    class_labels: list[str] | None = None
+    evaluation: SingleModelEvaluation
+
+
+class AllModelsTrainRequest(BaseModel):
+    """Request payload for sequential All Models comparison training."""
+
+    dataset_id: str = Field(..., min_length=1)
+    target_column: str = Field(..., min_length=1)
+    task_type: TaskType
+    test_size: float = Field(default=0.2, ge=0.1, le=0.5)
+
+
+class AllModelsTrainResponse(BaseModel):
+    """Response returned after All Models comparison and #1 best-model persistence."""
+
+    best_model_id: str
+    dataset_id: str
+    target_column: str
+    task_type: TaskType
+    mode: Literal["all_best"] = "all_best"
+    feature_schema: list[FeatureSpec]
+    class_labels: list[str] | None = None
+    comparison: AllModelsComparisonResult

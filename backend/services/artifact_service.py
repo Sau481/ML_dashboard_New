@@ -92,6 +92,22 @@ class ArtifactService:
         )
         return metadata
 
+    def load_metadata(self, model_id: str) -> ModelArtifactMetadata:
+        """Load persisted metadata JSON without deserializing the Joblib pipeline."""
+        model_dir = self._model_dir(model_id)
+        meta_path = model_dir / "metadata.json"
+
+        if not meta_path.is_file():
+            raise AppError(
+                message=f"Model artifact '{model_id}' was not found.",
+                status_code=status.HTTP_404_NOT_FOUND,
+                error_code="model_not_found",
+            )
+
+        return ModelArtifactMetadata.model_validate_json(
+            meta_path.read_text(encoding="utf-8")
+        )
+
     def load_artifact(self, model_id: str) -> tuple[dict[str, Any], ModelArtifactMetadata]:
         """Load persisted Joblib bundle and metadata JSON for a trained model."""
         model_dir = self._model_dir(model_id)

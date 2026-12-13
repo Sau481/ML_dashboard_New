@@ -8,6 +8,8 @@ from backend.core.config import FRONTEND_DIR, Settings, get_settings
 from backend.core.errors import register_exception_handlers
 from backend.core.logging import configure_logging
 from backend.routes.health import router as health_router
+from backend.routes.predict import router as predict_router
+from backend.routes.train import router as train_router
 from backend.routes.upload import router as upload_router
 
 
@@ -28,6 +30,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         application.dependency_overrides[get_settings] = lambda: active_settings
     application.include_router(health_router)
     application.include_router(upload_router)
+    application.include_router(train_router)
+    application.include_router(predict_router)
 
     css_dir = FRONTEND_DIR / "css"
     js_dir = FRONTEND_DIR / "js"
