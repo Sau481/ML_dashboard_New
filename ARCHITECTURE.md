@@ -100,7 +100,8 @@
   - *All Models Summary Evaluator:* Computes concise comparison metrics (Classification: Accuracy, F1-weighted, Precision-weighted, Recall-weighted, Train Time; Regression: R², RMSE, MAE, Train Time) suitable for leaderboard ranking and comparison bar charts.
 - **`ml/trainer.py`**: Orchestrates `train_single_model` and `train_all_models` (sequential loop using the exact same split, catching per-model exceptions, ranking by primary metric — `f1_weighted` for classification, `r2` for regression — and persisting the active/best Joblib bundle).
 - **`ml/inference.py`**: Loads the active Joblib bundle (`pipeline`, `label_encoder`, `feature_schema`, `task_type`, `target_column`), validates/coerces single-row inputs, executes prediction + probability extraction, and formats the response.
-- **`services/storage.py`**: Manages dataset storage (`.pkl` + `.meta.json`) and Joblib artifact persistence (`model.joblib` + `metadata.json`), validating `dataset_id` / `model_id` safely.
+- **`services/storage.py`**: Manages dataset storage (`.pkl` + `.meta.json`) under `uploads/` with validated `dataset_id`.
+- **`services/artifact_service.py`**: Manages Joblib model bundle persistence (`bundle.joblib` + `metadata.json`) under `artifacts/` with validated `model_id`.
 - **`services/dataset_service.py`**: Orchestrates dataset upload ingestion, column profiling, and target analysis between `ml/` modules and `storage.py`.
 - **`routes/`**: Thin HTTP controllers (`health.py`, `upload.py`, `train.py`, `predict.py`) delegating business logic to `ml/` and `services/`.
 
@@ -184,7 +185,8 @@ ML_dashboard_New/
 │   └── services/
 │       ├── __init__.py
 │       ├── storage.py
-│       └── dataset_service.py
+│       ├── dataset_service.py
+│       └── artifact_service.py
 ├── frontend/
 │   ├── index.html
 │   ├── css/
@@ -211,7 +213,7 @@ ML_dashboard_New/
 | **Stage 1** | Requirement Analysis & System Architecture | Inspect environment, define FR/NFRs, architecture, data flows, roadmap, edge cases; write `ARCHITECTURE.md` and update `DEVELOPMENT_PROGRESS.md`. | Stage 0 | `ARCHITECTURE.md` & `DEVELOPMENT_PROGRESS.md` complete, aligned with FastAPI + HTML/CSS/JS + Chart.js + Scikit-learn. *(Current)* |
 | **Stage 2** | Project Scaffolding & Environment Setup | Create `.venv`, `requirements.txt`, `.gitignore`, `.env.example`, FastAPI skeleton (`main.py`, `core/config.py`, `core/logging.py`, `core/errors.py`, `routes/health.py`), static frontend shell (`index.html`, `css/styles.css`, `js/main.js`, `js/charts.js`). | Stage 1 | App starts via `uvicorn`, `/health` returns 200, frontend shell loads cleanly in browser. *(Completed)* |
 | **Stage 3** | Dataset Upload, Parsing & Target Profiling | Implement `data_loader.py`, `profiler.py`, `storage.py`, `dataset_service.py`, `schemas/dataset.py`, `routes/upload.py`, and frontend upload/preview/target-override UI. | Stage 2 | CSV/Excel uploads return profiles, preview, last-column default target, task suggestion, and handle malformed/empty files gracefully. *(Completed)* |
-| **Stage 4** | Unified Preprocessing, Model Registry & Evaluation Core | Implement `preprocessing.py`, `registry.py`, `evaluator.py`, and Joblib bundle save/load. | Stage 3 | Leakage-free split + `ColumnTransformer` works across mixed types; classification & regression metrics verified via unit tests. |
+| **Stage 4** | Unified Preprocessing, Model Registry & Evaluation Core | Implement `preprocessing.py`, `registry.py`, `evaluator.py`, `trainer.py`, `inference.py`, `schemas/training.py`, and `services/artifact_service.py` (Joblib save/load). | Stage 3 | Leakage-free split + `ColumnTransformer` works across mixed types; classification & regression metrics verified via unit tests. *(Completed)* |
 | **Stage 5** | Training & Inference APIs | Implement `trainer.py`, `inference.py`, `/api/train/single`, `/api/train/all` (sequential + ranking + best model), and `/api/predict`. | Stage 4 | Single Model returns detailed metrics/charts; All Models ranks models, isolates failures, persists best model; `/api/predict` runs saved pipeline accurately. |
 | **Stage 6** | Frontend UI & Chart.js Visualizations | Implement full interactive frontend (`api.js`, `charts.js`, `main.js`, `index.html`, `styles.css`) covering upload, target/task selection, Single vs. All Models views, charts, and dynamic inference form. | Stage 5 | Complete end-to-end UI flow works in browser without console errors or Chart.js canvas/memory leaks. |
 | **Stage 7** | End-to-End Testing & Edge-Case Hardening | Build comprehensive `pytest` integration/unit suite and test all documented edge cases (corrupt files, target anomalies, model failure isolation, inference edge cases). | Stage 6 | All tests pass; edge cases produce clean, informative responses and UI alerts. |
