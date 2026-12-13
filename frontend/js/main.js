@@ -1,6 +1,7 @@
 /**
- * Stage 7 Frontend Controller:
- * Persistent Shell + Theme + Workspace 1 (Overview) + Workspace 2 (Dataset & Target).
+ * Stage 8 Main Bootstrap:
+ * Connects Health, Theme, Sidebar/Overview, Workspace 2 (Dataset & Target),
+ * and Workspaces 3-6 (WorkspaceViews).
  */
 
 function showAlert(elementId, message) {
@@ -88,7 +89,6 @@ function syncSidebarAndOverview(state) {
   const ta = state.targetAnalysis;
   const activeModel = state.activeModel;
 
-  // Sidebar status footer & nav pills
   const dsPill = document.getElementById("nav-pill-dataset");
   const resPill = document.getElementById("nav-pill-results");
   const cmpPill = document.getElementById("nav-pill-comparison");
@@ -119,7 +119,6 @@ function syncSidebarAndOverview(state) {
     ? activeModel.modelName
     : "None";
 
-  // Workspace 1: Overview Active Dataset card
   const ovDsEmpty = document.getElementById("overview-dataset-empty");
   const ovDsDetails = document.getElementById("overview-dataset-details");
   if (ds) {
@@ -138,7 +137,6 @@ function syncSidebarAndOverview(state) {
     ovDsDetails.hidden = true;
   }
 
-  // Workspace 1: Overview Active Model card
   const ovModelEmpty = document.getElementById("overview-model-empty");
   const ovModelDetails = document.getElementById("overview-model-details");
   if (activeModel) {
@@ -153,7 +151,6 @@ function syncSidebarAndOverview(state) {
     ovModelDetails.hidden = true;
   }
 
-  // Workspace 1: Recent Session Activity
   const actEmpty = document.getElementById("overview-activity-empty");
   const actList = document.getElementById("overview-activity-list");
   actList.innerHTML = "";
@@ -182,19 +179,6 @@ function syncSidebarAndOverview(state) {
       li.appendChild(left);
       li.appendChild(time);
       actList.appendChild(li);
-    }
-  }
-
-  // Workspace 3 placeholder readiness copy
-  const trainStatus = document.getElementById("placeholder-train-status");
-  if (trainStatus) {
-    if (ds && ta) {
-      trainStatus.textContent =
-        `Dataset '${ds.filename}' is ready (Target: '${ta.target_column}', Task: ${ta.selected_task}). ` +
-        "Stage 8 will enable Single Model and All Models sequential training controls in this workspace.";
-    } else {
-      trainStatus.textContent =
-        "Upload and configure a dataset in the Dataset workspace first, then Stage 8 will enable Single Model and All Models sequential training controls here.";
     }
   }
 }
@@ -316,7 +300,7 @@ function renderTargetControls(analysis) {
   renderTargetDiagnostics(analysis);
 }
 
-function renderDatasetLoaded(data) {
+async function renderDatasetLoaded(data) {
   const totalMissing = (data.profiles || []).reduce(
     (sum, col) => sum + (col.missing_count || 0),
     0
@@ -346,6 +330,7 @@ function renderDatasetLoaded(data) {
   document.getElementById("dataset-loaded-region").hidden = false;
   clearAlert("target-error");
   renderTargetControls(data.target_analysis);
+  await window.WorkspaceViews.ensureModelsLoaded(data.target_analysis?.selected_task);
 }
 
 async function requestTargetAnalysis(targetColumn, taskOverride = null) {
@@ -359,8 +344,10 @@ async function requestTargetAnalysis(targetColumn, taskOverride = null) {
       targetColumn,
       taskOverride
     );
+    window.ChartRegistry.destroyAllCharts();
     window.StateStore.setTargetAnalysis(analysis, true);
     renderTargetControls(analysis);
+    await window.WorkspaceViews.ensureModelsLoaded(analysis.selected_task);
   } catch (error) {
     showAlert("target-error", error.message);
   }
@@ -431,8 +418,9 @@ function setupDatasetWorkspaceHandlers() {
 
     try {
       const data = await window.ApiClient.uploadDataset(file);
+      window.ChartRegistry.destroyAllCharts();
       window.StateStore.setDatasetUpload(data);
-      renderDatasetLoaded(data);
+      await renderDatasetLoaded(data);
     } catch (error) {
       showAlert("upload-error", error.message);
     } finally {
@@ -460,7 +448,6 @@ function setupDatasetWorkspaceHandlers() {
     }
   });
 
-  // Dataset inspection tabs (Column Profiling vs Sample Data Preview)
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const activeTab = btn.getAttribute("data-dataset-tab");
@@ -476,8 +463,14 @@ function setupDatasetWorkspaceHandlers() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  window.StateStore.subscribe(syncSidebarAndOverview);
-  syncSidebarAndOverview(window.StateStore.getState());
+  window.StateStore.subscribe((state) => {
+    syncSidebarAndOverview(state);
+    window.WorkspaceViews.syncAll(state);
+  });
+
+  const initialState = window.StateStore.getState();
+  syncSidebarAndOverview(initialState);
+  window.WorkspaceViews.syncAll(initialState);
 
   document.getElementById("theme-toggle-btn")?.addEventListener("click", () => {
     window.StateStore.toggleTheme();
@@ -486,4 +479,5 @@ document.addEventListener("DOMContentLoaded", () => {
   window.WorkspaceRouter.init();
   initHealthCheck();
   setupDatasetWorkspaceHandlers();
+  window.WorkspaceViews.setupHandlers();
 });

@@ -114,8 +114,9 @@
 - **`js/state.js`**: Centralized `StateStore` preserving dataset profiles, target/task state, trained results, active model, real in-session `activityLog`, and `localStorage` theme across workspace transitions.
 - **`js/router.js`**: Hash-based `WorkspaceRouter` (`#overview`, `#dataset`, `#train`, `#results`, `#comparison`, `#predictions`) strictly isolating active workspace visibility and falling back unknown hashes to `#overview`.
 - **`js/api.js`**: Centralized `fetch` wrapper (`ApiClient`) handling health checks, multipart dataset uploads, target analysis, model catalog, Single/All training, artifact metadata lookup, and custom prediction with uniform error extraction.
-- **`js/charts.js`**: Dedicated Chart.js controller (`ChartRegistry`) maintaining a registry map of active `Chart` instances keyed by canvas ID, destroying prior instances on re-render/mode-switch, and rendering per-class metrics, ROC curves (`y = x`), feature importances, actual-vs-predicted (`y = x`), residuals (`y = 0`), residual histograms, All Models comparison bars, and prediction probabilities.
-- **`js/main.js`**: Application bootstrap and UI controllers for Workspaces 1 (Overview) & 2 (Dataset upload, KPI strip, target/task selection, Column Profiling & Sample Data Preview tabs), expanding to Workspaces 3–6 in Stage 8.
+- **`js/charts.js`**: Theme-aware Chart.js controller (`ChartRegistry`) reading active Light/Dark CSS tokens via `getComputedStyle`, destroying prior instances on re-render/mode-switch, and rendering per-class metrics, ROC curves (`y = x`), feature importances, actual-vs-predicted (`y = x`), residuals (`y = 0`), residual histograms, All Models primary & duration (`training_time_sec`) bars, and prediction probabilities.
+- **`js/workspaces.js`**: View controllers (`WorkspaceViews`) for Workspaces 3 (`Configure & Train`), 4 (`Model Results` — Single Model only), 5 (`Model Comparison` — All Models only), and 6 (`Predictions` — dynamic schema form, model source switcher, probability bars).
+- **`js/main.js`**: Application bootstrap and UI controllers for Health, Theme toggle + chart re-render, Sidebar/Overview sync, and Workspace 2 (`Dataset` upload, KPI strip, target/task selection, Column Profiling & Sample Data Preview tabs).
 
 ---
 
@@ -204,6 +205,7 @@ ML_dashboard_New/
 │       ├── router.js
 │       ├── api.js
 │       ├── charts.js
+│       ├── workspaces.js
 │       └── main.js
 ├── tests/
 │   ├── test_upload_profiling.py
@@ -227,7 +229,7 @@ ML_dashboard_New/
 | **Stage 5** | Training & Inference APIs | Implement `schemas/inference.py`, `services/training_service.py`, `services/inference_service.py`, `routes/train.py`, `routes/predict.py` (`/api/models`, `/api/models/{model_id}`, `/api/train/single`, `/api/train/all`, `/api/predict`). | Stage 4 | Single Model returns detailed metrics/charts; All Models ranks models, isolates failures, persists best model; `/api/predict` runs saved pipeline accurately. *(Completed)* |
 | **Stage 6** | Initial Single-Page Frontend UI & Chart.js | Implemented initial 4-step single-page UI (`api.js`, `charts.js`, `main.js`, `index.html`, `styles.css`); browser audit identified layout/visibility issues leading to the Stage 7–8 workspace redesign. | Stage 5 | All backend/chart integrations verified; UX audit triggered workspace redesign. *(Completed)* |
 | **Stage 7** | Root-Cause Audit, Design System & Persistent Shell (WS 1–2) | Audit 8 UI/data issues, add backwards-compatible `training_time_sec` in backend, build full-width light/dark shell (`tokens.css`, `styles.css`, `state.js`, `router.js`) and complete Workspaces 1 (Overview) & 2 (Dataset). | Stage 6 | 8-issue root-cause audit documented, full-width shell + theme toggle + WS 1 & 2 functional and verified. *(Completed)* |
-| **Stage 8** | Training, Results, Comparison & Prediction Workspaces (WS 3–6) | Implement Workspaces 3 (`Configure & Train`), 4 (`Model Results`), 5 (`Model Comparison`), and 6 (`Predictions`) inside the new shell using real backend durations and `ChartRegistry`. | Stage 7 | Complete end-to-end 6-workspace UI works without empty ghost cards, console errors, or chart leaks. |
+| **Stage 8** | Training, Results, Comparison & Prediction Workspaces (WS 3–6) | Implement Workspaces 3 (`Configure & Train`), 4 (`Model Results`), 5 (`Model Comparison`), and 6 (`Predictions`) inside the new shell using real backend durations and theme-aware `ChartRegistry`. | Stage 7 | Complete end-to-end 6-workspace UI works without empty ghost cards, console errors, or chart leaks. *(Completed)* |
 | **Stage 9** | End-to-End Testing & Edge-Case Hardening | Build comprehensive messy-dataset edge-case test suite (`pytest`) and full browser/API verification across all 6 workspaces. | Stage 8 | All tests pass; edge cases produce clean, informative responses and UI alerts. |
 | **Stage 10** | Documentation Finalization & Production Polish | Create `README.md`, refine UX/error copy, run final full verification pass, and finalize `DEVELOPMENT_PROGRESS.md`. | Stage 9 | Clean repo, passing test suite, accurate `README.md` & `DEVELOPMENT_PROGRESS.md`, ready for release. |
 

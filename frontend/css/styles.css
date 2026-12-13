@@ -854,6 +854,250 @@ body {
   border-bottom: none;
 }
 
+.data-table tbody tr.is-best-row {
+  background: var(--success-bg);
+}
+
+.data-table tbody tr.is-failed-row {
+  background: var(--danger-bg);
+}
+
+/* Workspaces 3-6: Training, Results, Comparison & Predictions */
+.summary-strip-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.summary-strip-items {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.mode-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.mode-card {
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.mode-card:hover {
+  background: var(--bg-hover);
+}
+
+.mode-card.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mode-card-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.mode-card-desc {
+  font-size: 0.81rem;
+  color: var(--text-muted);
+}
+
+.train-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.train-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.text-input {
+  width: 100%;
+  padding: 0.52rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.88rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.results-header-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.best-banner-card {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+
+.results-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.45rem;
+}
+
+.kpi-box.is-primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.chart-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.chart-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chart-card h3,
+.chart-card h4 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.chart-subtitle,
+.chart-empty-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.chart-empty-note {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+}
+
+.chart-box {
+  position: relative;
+  height: 310px;
+  width: 100%;
+}
+
+.chart-box-compact {
+  height: 220px;
+}
+
+.cm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  text-align: center;
+}
+
+.cm-table th,
+.cm-table td {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-hairline);
+}
+
+.cm-table th {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.cm-cell {
+  font-weight: 600;
+  min-width: 72px;
+}
+
+.cm-sub {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.inference-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.custom-cat-input {
+  margin-top: 0.35rem;
+}
+
+.inference-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.prediction-output-card {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+.prediction-value-display {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  margin: 0.2rem 0;
+}
+
+@media (max-width: 1024px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Mobile Drawer & Responsive */
 .sidebar-backdrop {
   position: fixed;
@@ -897,7 +1141,8 @@ body {
     padding: 1rem 1rem 2rem;
   }
   .workflow-guide-grid,
-  .kv-list {
+  .kv-list,
+  .mode-cards-grid {
     grid-template-columns: 1fr;
   }
 }
