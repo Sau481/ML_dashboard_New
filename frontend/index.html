@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Dashboard — No-Code Machine Learning</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/js/charts.js" defer></script>
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div>
+        <h1>ML Dashboard</h1>
+        <p class="subtitle">No-code tabular machine learning studio</p>
+      </div>
+      <div class="health-pill" id="health-status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text">Checking API...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workflow-grid">
+    <!-- Step 1: Upload & Dataset Preview -->
+    <section class="card" id="section-upload">
+      <div class="card-header">
+        <span class="step-badge">Step 1</span>
+        <h2>Upload &amp; Dataset Preview</h2>
+      </div>
+
+      <form id="upload-form" class="upload-controls">
+        <label class="dropzone" id="upload-dropzone" for="dataset-file-input">
+          <input
+            type="file"
+            id="dataset-file-input"
+            name="file"
+            accept=".csv,.xlsx,.xls"
+            hidden
+          />
+          <span class="dropzone-title">Drop a CSV or Excel file here, or click to browse</span>
+          <span class="dropzone-meta" id="selected-file-label">Supported: .csv, .xlsx, .xls</span>
+        </label>
+        <div class="upload-actions">
+          <button type="submit" class="btn btn-primary" id="upload-submit-btn" disabled>
+            Upload &amp; Profile Dataset
+          </button>
+        </div>
+      </form>
+
+      <div class="alert alert-error" id="upload-error" role="alert" hidden></div>
+
+      <div id="dataset-overview" class="dataset-overview" hidden>
+        <div class="kpi-grid" id="dataset-kpis">
+          <div class="kpi-item">
+            <span class="kpi-label">File</span>
+            <strong class="kpi-value" id="kpi-filename">—</strong>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Rows</span>
+            <strong class="kpi-value" id="kpi-rows">—</strong>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Columns</span>
+            <strong class="kpi-value" id="kpi-cols">—</strong>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Default Target</span>
+            <strong class="kpi-value" id="kpi-default-target">—</strong>
+          </div>
+        </div>
+
+        <div class="subpanel">
+          <h3>Column Profiles</h3>
+          <div class="table-scroll">
+            <table class="data-table" id="profile-table">
+              <thead>
+                <tr>
+                  <th>Column</th>
+                  <th>Semantic Type</th>
+                  <th>Dtype</th>
+                  <th>Missing</th>
+                  <th>Unique</th>
+                  <th>Sample Values</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="subpanel">
+          <h3>Sample Preview (First 10 Rows)</h3>
+          <div class="table-scroll">
+            <table class="data-table" id="preview-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Target Column & Task Selection -->
+    <section class="card" id="section-target">
+      <div class="card-header">
+        <span class="step-badge">Step 2</span>
+        <h2>Target Column &amp; Task Selection</h2>
+      </div>
+
+      <p class="placeholder-note" id="target-placeholder">
+        Upload a dataset in Step 1 to select the target column and configure the task type.
+      </p>
+
+      <div class="alert alert-error" id="target-error" role="alert" hidden></div>
+
+      <div id="target-config-panel" class="target-config-panel" hidden>
+        <div class="target-controls-grid">
+          <div class="form-field">
+            <label for="target-column-select">Target Column (defaults to last column)</label>
+            <select id="target-column-select" class="select-input"></select>
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">Task Type (Auto-Suggested &amp; Manual Override)</span>
+            <div class="task-toggle-group" role="group" aria-label="Task Type Selection">
+              <button
+                type="button"
+                class="task-btn"
+                id="task-btn-classification"
+                data-task="classification"
+              >
+                Classification
+              </button>
+              <button
+                type="button"
+                class="task-btn"
+                id="task-btn-regression"
+                data-task="regression"
+              >
+                Regression
+              </button>
+            </div>
+            <div class="task-meta-row">
+              <span class="badge badge-info" id="suggested-task-badge">Suggested: —</span>
+              <span class="badge badge-override" id="override-badge" hidden>Manual Override</span>
+            </div>
+            <p class="field-hint" id="suggestion-reason"></p>
+          </div>
+        </div>
+
+        <div class="target-diagnostics" id="target-diagnostics">
+          <div class="diag-stats" id="target-stats"></div>
+          <div class="alert alert-warning" id="target-warnings" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Model Training & Visualizations (Stages 5–6) -->
+    <section class="card" id="section-training">
+      <div class="card-header">
+        <span class="step-badge">Step 3</span>
+        <h2>Model Training &amp; Visualizations</h2>
+      </div>
+      <p class="placeholder-note">
+        Single Model detailed evaluation and All Models sequential comparison with Chart.js visualizations will be enabled in Stage 5–6.
+      </p>
+      <div class="chart-stage" id="chart-stage" hidden>
+        <canvas id="primary-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- Step 4: Custom Single-Row Inference (Stages 5–6) -->
+    <section class="card" id="section-inference">
+      <div class="card-header">
+        <span class="step-badge">Step 4</span>
+        <h2>Custom Single-Row Inference</h2>
+      </div>
+      <p class="placeholder-note">
+        Dynamic single-row prediction using the active trained Joblib pipeline will be enabled in Stage 5–6.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
