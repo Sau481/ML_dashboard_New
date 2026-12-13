@@ -111,6 +111,7 @@ def test_single_model_train_lookup_and_predict_classification_and_regression(
     cls_data = single_cls.json()
     cls_model_id = cls_data["model_id"]
     assert cls_data["mode"] == "single"
+    assert cls_data["evaluation"]["training_time_sec"] >= 0
     assert cls_data["evaluation"]["metrics"]["accuracy"] is not None
     assert "confusion_matrix" in cls_data["evaluation"]["charts"]
     assert [f["name"] for f in cls_data["feature_schema"]] == ["score", "income", "region"]
@@ -176,6 +177,8 @@ def test_all_models_train_and_best_model_predict_both_tasks(client: TestClient) 
     assert all_cls.status_code == 200, all_cls.text
     cls_body = all_cls.json()
     assert cls_body["mode"] == "all_best"
+    assert cls_body["comparison"]["total_training_time_sec"] >= 0
+    assert cls_body["comparison"]["leaderboard"][0]["training_time_sec"] >= 0
     assert len(cls_body["comparison"]["leaderboard"]) == 6
     assert cls_body["comparison"]["leaderboard"][0]["rank"] == 1
     assert "primary_scores" in cls_body["comparison"]["comparison_chart"]

@@ -63,7 +63,9 @@ def run_single_model(
             error_code="model_training_failed",
             details={"model_key": spec.key, "error": str(exc)},
         ) from exc
-    duration_ms = round((time.perf_counter() - start) * 1000.0, 2)
+    elapsed_sec = time.perf_counter() - start
+    duration_ms = round(elapsed_sec * 1000.0, 2)
+    training_time_sec = round(elapsed_sec, 4)
 
     primary_name, primary_score, metrics, charts = evaluate_single_model(
         pipeline=pipeline,
@@ -84,6 +86,7 @@ def run_single_model(
         split_strategy=prepared.split_strategy,
         warnings=prepared.warnings,
         train_duration_ms=duration_ms,
+        training_time_sec=training_time_sec,
         primary_metric_name=primary_name,
         primary_score=primary_score,
         metrics=metrics,
@@ -114,6 +117,7 @@ def run_all_models(
 
     successful: list[tuple[LeaderboardEntry, Pipeline, ModelSpec]] = []
     failed: list[LeaderboardEntry] = []
+    batch_start = time.perf_counter()
 
     for spec in specs:
         preprocessor = build_preprocessor(
@@ -130,7 +134,8 @@ def run_all_models(
                 y_test=prepared.y_test,
                 task_type=task_type,
             )
-            duration_ms = round((time.perf_counter() - start) * 1000.0, 2)
+            elapsed_sec = time.perf_counter() - start
+            duration_ms = round(elapsed_sec * 1000.0, 2)
             entry = LeaderboardEntry(
                 rank=None,
                 model_key=spec.key,
@@ -140,10 +145,12 @@ def run_all_models(
                 primary_score=score,
                 summary_metrics=summary_metrics,
                 train_duration_ms=duration_ms,
+                training_time_sec=round(elapsed_sec, 4),
             )
             successful.append((entry, pipeline, spec))
         except Exception as exc:
-            duration_ms = round((time.perf_counter() - start) * 1000.0, 2)
+            elapsed_sec = time.perf_counter() - start
+            duration_ms = round(elapsed_sec * 1000.0, 2)
             failed.append(
                 LeaderboardEntry(
                     rank=None,
@@ -154,6 +161,7 @@ def run_all_models(
                     primary_score=None,
                     summary_metrics={},
                     train_duration_ms=duration_ms,
+                    training_time_sec=round(elapsed_sec, 4),
                     error=str(exc),
                 )
             )
@@ -205,6 +213,7 @@ def run_all_models(
         best_model_key=best_spec.key,
         best_model_name=best_spec.name,
         best_model_score=best_entry.primary_score,
+        total_training_time_sec=round(time.perf_counter() - batch_start, 4),
         leaderboard=leaderboard,
         comparison_chart=comparison_chart,
     )

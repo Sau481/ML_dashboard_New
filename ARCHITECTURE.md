@@ -109,11 +109,13 @@
 - **`routes/`**: Thin HTTP controllers (`health.py`, `upload.py`, `train.py`, `predict.py`) delegating business logic to `ml/` and `services/`.
 
 ### 5.2 Frontend (`frontend/`)
-- **`index.html`**: Single-page structured layout with clear progressive workflow sections: (1) Upload & Dataset Preview, (2) Target & Task Configuration, (3) Training Mode & Results Dashboard, (4) Custom Single-Row Inference.
-- **`css/styles.css`**: Clean, responsive styling with clear visual hierarchy for status banners, data tables, metric KPI cards, Chart.js containers, and form controls.
-- **`js/api.js`**: Centralized `fetch` wrapper handling multipart uploads, JSON requests, and consistent extraction of FastAPI error messages (Stage 6).
-- **`js/charts.js`**: Dedicated Chart.js controller (`ChartRegistry`) maintaining a registry map of active `Chart` instances keyed by canvas ID. Always calls `.destroy()` before instantiating a new chart, and destroys mode-specific charts when switching between Single Model and All Models modes.
-- **`js/main.js`**: Application bootstrap and state controller (`datasetId`, `columns`, `targetColumn`, `taskType`, `activeModelId`, `featureSchema`), `/health` status indicator, dynamic target/task UI updates, Single vs. All Models rendering, and dynamic single-row inference form generation.
+- **`index.html`**: Full-width 6-workspace developer-platform shell (`Overview`, `Dataset`, `Configure & Train`, `Model Results`, `Model Comparison`, `Predictions`) with persistent sidebar, topbar, health badge, and light/dark theme toggle.
+- **`css/tokens.css` & `css/styles.css`**: Light/dark CSS custom properties, 1px hairline borders, monospace tabular numerics, global `[hidden] { display: none !important; }` visibility guard, fluid grid layout, and responsive mobile drawer.
+- **`js/state.js`**: Centralized `StateStore` preserving dataset profiles, target/task state, trained results, active model, real in-session `activityLog`, and `localStorage` theme across workspace transitions.
+- **`js/router.js`**: Hash-based `WorkspaceRouter` (`#overview`, `#dataset`, `#train`, `#results`, `#comparison`, `#predictions`) strictly isolating active workspace visibility and falling back unknown hashes to `#overview`.
+- **`js/api.js`**: Centralized `fetch` wrapper (`ApiClient`) handling health checks, multipart dataset uploads, target analysis, model catalog, Single/All training, artifact metadata lookup, and custom prediction with uniform error extraction.
+- **`js/charts.js`**: Dedicated Chart.js controller (`ChartRegistry`) maintaining a registry map of active `Chart` instances keyed by canvas ID, destroying prior instances on re-render/mode-switch, and rendering per-class metrics, ROC curves (`y = x`), feature importances, actual-vs-predicted (`y = x`), residuals (`y = 0`), residual histograms, All Models comparison bars, and prediction probabilities.
+- **`js/main.js`**: Application bootstrap and UI controllers for Workspaces 1 (Overview) & 2 (Dataset upload, KPI strip, target/task selection, Column Profiling & Sample Data Preview tabs), expanding to Workspaces 3–6 in Stage 8.
 
 ---
 
@@ -195,34 +197,39 @@ ML_dashboard_New/
 ├── frontend/
 │   ├── index.html
 │   ├── css/
+│   │   ├── tokens.css
 │   │   └── styles.css
 │   └── js/
-│       ├── api.js               (Stage 6)
+│       ├── state.js
+│       ├── router.js
+│       ├── api.js
 │       ├── charts.js
 │       └── main.js
-├── tests/                       (Stage 7+)
+├── tests/
 │   ├── test_upload_profiling.py
-│   ├── test_pipeline_training.py
-│   └── test_inference_edge_cases.py
+│   ├── test_ml_core.py
+│   └── test_training_inference_api.py
 ├── uploads/                     (Runtime, git-ignored)
 └── artifacts/                   (Runtime, git-ignored)
 ```
 
 ---
 
-## 8. Multi-Stage Development Roadmap (Stages 0–8)
+## 8. Multi-Stage Development Roadmap (Stages 0–10)
 
 | Stage | Name | Scope & Deliverables | Dependencies | Acceptance Criteria |
 |---|---|---|---|---|
 | **Stage 0** | Repository Cleanup & Initialization | Wipe legacy repo files while keeping `.git/`, initialize `DEVELOPMENT_PROGRESS.md`, push clean baseline. | None | Clean root with `.git/` and `DEVELOPMENT_PROGRESS.md` pushed to `origin/main`. *(Completed)* |
-| **Stage 1** | Requirement Analysis & System Architecture | Inspect environment, define FR/NFRs, architecture, data flows, roadmap, edge cases; write `ARCHITECTURE.md` and update `DEVELOPMENT_PROGRESS.md`. | Stage 0 | `ARCHITECTURE.md` & `DEVELOPMENT_PROGRESS.md` complete, aligned with FastAPI + HTML/CSS/JS + Chart.js + Scikit-learn. *(Current)* |
+| **Stage 1** | Requirement Analysis & System Architecture | Inspect environment, define FR/NFRs, architecture, data flows, roadmap, edge cases; write `ARCHITECTURE.md` and update `DEVELOPMENT_PROGRESS.md`. | Stage 0 | `ARCHITECTURE.md` & `DEVELOPMENT_PROGRESS.md` complete, aligned with FastAPI + HTML/CSS/JS + Chart.js + Scikit-learn. *(Completed)* |
 | **Stage 2** | Project Scaffolding & Environment Setup | Create `.venv`, `requirements.txt`, `.gitignore`, `.env.example`, FastAPI skeleton (`main.py`, `core/config.py`, `core/logging.py`, `core/errors.py`, `routes/health.py`), static frontend shell (`index.html`, `css/styles.css`, `js/main.js`, `js/charts.js`). | Stage 1 | App starts via `uvicorn`, `/health` returns 200, frontend shell loads cleanly in browser. *(Completed)* |
 | **Stage 3** | Dataset Upload, Parsing & Target Profiling | Implement `data_loader.py`, `profiler.py`, `storage.py`, `dataset_service.py`, `schemas/dataset.py`, `routes/upload.py`, and frontend upload/preview/target-override UI. | Stage 2 | CSV/Excel uploads return profiles, preview, last-column default target, task suggestion, and handle malformed/empty files gracefully. *(Completed)* |
 | **Stage 4** | Unified Preprocessing, Model Registry & Evaluation Core | Implement `preprocessing.py`, `registry.py`, `evaluator.py`, `trainer.py`, `inference.py`, `schemas/training.py`, and `services/artifact_service.py` (Joblib save/load). | Stage 3 | Leakage-free split + `ColumnTransformer` works across mixed types; classification & regression metrics verified via unit tests. *(Completed)* |
 | **Stage 5** | Training & Inference APIs | Implement `schemas/inference.py`, `services/training_service.py`, `services/inference_service.py`, `routes/train.py`, `routes/predict.py` (`/api/models`, `/api/models/{model_id}`, `/api/train/single`, `/api/train/all`, `/api/predict`). | Stage 4 | Single Model returns detailed metrics/charts; All Models ranks models, isolates failures, persists best model; `/api/predict` runs saved pipeline accurately. *(Completed)* |
-| **Stage 6** | Frontend UI & Chart.js Visualizations | Implement full interactive frontend (`api.js`, `charts.js`, `main.js`, `index.html`, `styles.css`) covering upload, target/task selection, Single vs. All Models views, charts, and dynamic inference form. | Stage 5 | Complete end-to-end UI flow works in browser without console errors or Chart.js canvas/memory leaks. |
-| **Stage 7** | End-to-End Testing & Edge-Case Hardening | Build comprehensive `pytest` integration/unit suite and test all documented edge cases (corrupt files, target anomalies, model failure isolation, inference edge cases). | Stage 6 | All tests pass; edge cases produce clean, informative responses and UI alerts. |
-| **Stage 8** | Documentation Finalization & Production Polish | Create `README.md`, refine UX/error copy, run final full verification pass, and finalize `DEVELOPMENT_PROGRESS.md`. | Stage 7 | Clean repo, passing test suite, accurate `README.md` & `DEVELOPMENT_PROGRESS.md`, ready for release. |
+| **Stage 6** | Initial Single-Page Frontend UI & Chart.js | Implemented initial 4-step single-page UI (`api.js`, `charts.js`, `main.js`, `index.html`, `styles.css`); browser audit identified layout/visibility issues leading to the Stage 7–8 workspace redesign. | Stage 5 | All backend/chart integrations verified; UX audit triggered workspace redesign. *(Completed)* |
+| **Stage 7** | Root-Cause Audit, Design System & Persistent Shell (WS 1–2) | Audit 8 UI/data issues, add backwards-compatible `training_time_sec` in backend, build full-width light/dark shell (`tokens.css`, `styles.css`, `state.js`, `router.js`) and complete Workspaces 1 (Overview) & 2 (Dataset). | Stage 6 | 8-issue root-cause audit documented, full-width shell + theme toggle + WS 1 & 2 functional and verified. *(Completed)* |
+| **Stage 8** | Training, Results, Comparison & Prediction Workspaces (WS 3–6) | Implement Workspaces 3 (`Configure & Train`), 4 (`Model Results`), 5 (`Model Comparison`), and 6 (`Predictions`) inside the new shell using real backend durations and `ChartRegistry`. | Stage 7 | Complete end-to-end 6-workspace UI works without empty ghost cards, console errors, or chart leaks. |
+| **Stage 9** | End-to-End Testing & Edge-Case Hardening | Build comprehensive messy-dataset edge-case test suite (`pytest`) and full browser/API verification across all 6 workspaces. | Stage 8 | All tests pass; edge cases produce clean, informative responses and UI alerts. |
+| **Stage 10** | Documentation Finalization & Production Polish | Create `README.md`, refine UX/error copy, run final full verification pass, and finalize `DEVELOPMENT_PROGRESS.md`. | Stage 9 | Clean repo, passing test suite, accurate `README.md` & `DEVELOPMENT_PROGRESS.md`, ready for release. |
 
 ---
 

@@ -45,6 +45,7 @@ class SingleModelEvaluation(BaseModel):
     split_strategy: SplitStrategy
     warnings: list[str] = Field(default_factory=list)
     train_duration_ms: float
+    training_time_sec: float = 0.0
     primary_metric_name: str
     primary_score: float | None = None
     metrics: dict[str, float | None] = Field(default_factory=dict)
@@ -62,6 +63,7 @@ class LeaderboardEntry(BaseModel):
     primary_score: float | None = None
     summary_metrics: dict[str, float | None] = Field(default_factory=dict)
     train_duration_ms: float
+    training_time_sec: float = 0.0
     error: str | None = None
 
 
@@ -79,6 +81,7 @@ class AllModelsComparisonResult(BaseModel):
     best_model_key: str
     best_model_name: str
     best_model_score: float | None = None
+    total_training_time_sec: float = 0.0
     leaderboard: list[LeaderboardEntry]
     comparison_chart: dict[str, Any] = Field(default_factory=dict)
 

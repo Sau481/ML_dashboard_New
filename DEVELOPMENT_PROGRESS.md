@@ -1,56 +1,64 @@
 # Development Progress — ML Dashboard
 
 ## Completed Stages
-- **Stage 0:** Repository Cleanup, State Initialization & Clean Push — Removed all legacy project files and directories while preserving `.git/`, initialized `DEVELOPMENT_PROGRESS.md`, and verified clean Git repository state on `main`.
-- **Stage 1:** Requirement Analysis & System Architecture — Inspected local environment, defined functional/non-functional requirements, designed the FastAPI + Scikit-learn/Pandas/NumPy/Joblib + Vanilla HTML/CSS/JS + Chart.js architecture, specified end-to-end data flows, established the Stage 0–8 roadmap, and documented edge cases and risk mitigations in `ARCHITECTURE.md`.
-- **Stage 2:** Project Scaffolding & Environment Setup — Created `.gitignore`, `requirements.txt`, `.env.example`, modular `backend/` package (`core/`, `routes/`, `schemas/`, `ml/`, `services/`), and baseline `frontend/` shell with `.venv` setup and health/static verification.
-- **Stage 3:** Dataset Upload, Parsing & Target Profiling — Implemented CSV/Excel validation and loading (`backend/ml/data_loader.py`), column profiling & target task analysis (`backend/ml/profiler.py`), dataset persistence (`backend/services/storage.py`, `backend/services/dataset_service.py`), REST routes (`backend/routes/upload.py`), interactive upload/preview/target-override UI (`frontend/`), and Stage 3 tests (`tests/test_upload_profiling.py`).
-- **Stage 4:** Unified Preprocessing, Model Registry & Evaluation Core — Implemented leakage-free train/test splitting & `ColumnTransformer` builder (`backend/ml/preprocessing.py`), classification & regression model registries (`backend/ml/registry.py`), Single Model detailed vs. All Models summary evaluation engine (`backend/ml/evaluator.py`), sequential training & ranking orchestrator (`backend/ml/trainer.py`), single-row bundle inference (`backend/ml/inference.py`), Joblib artifact persistence (`backend/services/artifact_service.py`), schemas (`backend/schemas/training.py`), and comprehensive tests (`tests/test_ml_core.py`).
-- **Stage 5:** Training & Inference APIs — Implemented training & inference schemas (`backend/schemas/training.py`, `backend/schemas/inference.py`), orchestration services (`backend/services/training_service.py`, `backend/services/inference_service.py`), FastAPI routes (`GET /api/models`, `GET /api/models/{model_id}`, `POST /api/train/single`, `POST /api/train/all`, `POST /api/predict` in `backend/routes/train.py` and `backend/routes/predict.py`), router registration in `backend/main.py`, `jsonable_encoder` validation-error fix in `backend/core/errors.py`, and API integration tests (`tests/test_training_inference_api.py`).
+- **Stage 0:** Repository Cleanup, State Initialization & Clean Push — Wiped legacy files preserving `.git/`, initialized `DEVELOPMENT_PROGRESS.md`.
+- **Stage 1:** Requirement Analysis & System Architecture — Defined requirements, data flows, roadmap, and risk mitigations in `ARCHITECTURE.md`.
+- **Stage 2:** Project Scaffolding & Environment Setup — Created `.gitignore`, `requirements.txt`, `.env.example`, `backend/core/`, `routes/health.py`, `main.py`, and baseline `frontend/`.
+- **Stage 3:** Dataset Upload, Parsing & Target Profiling — Implemented CSV/Excel ingestion, profiling, last-column default target, task suggestion/override, and tests (`tests/test_upload_profiling.py`).
+- **Stage 4:** Unified Preprocessing, Model Registry & Evaluation Core — Implemented split-first `ColumnTransformer`, 6+6 model registries, Single/All evaluation, Joblib artifacts, and tests (`tests/test_ml_core.py`).
+- **Stage 5:** Training & Inference APIs — Implemented `/api/models`, `/api/models/{model_id}`, `/api/train/single`, `/api/train/all`, `/api/predict`, and tests (`tests/test_training_inference_api.py`).
+- **Stage 6:** Initial Single-Page Frontend UI & Chart.js — Built initial 4-step single-page UI and `ChartRegistry` verified across backend/charts integration.
+- **Stage 7:** Root-Cause Audit, Design System & Persistent Workspace Shell (Workspaces 1 & 2) — Completed 8-issue root-cause audit, added backwards-compatible `training_time_sec` / `total_training_time_sec` to `backend/schemas/training.py` and `backend/ml/trainer.py`, built the full-width light/dark LangSmith-inspired developer shell (`tokens.css`, `styles.css`, `state.js`, `router.js`), and implemented Workspaces 1 (`Overview`) and 2 (`Dataset`) with Stage 8 placeholders for Workspaces 3–6.
 
 ## Current Stage
-Stage 5 completed; awaiting Stage 6.
+Stage 7 completed; awaiting Stage 8.
 
 ## Pending Stages
-- **Stage 6:** Frontend UI & Chart.js Visualizations
-- **Stage 7:** End-to-End Testing & Edge-Case Hardening
-- **Stage 8:** Documentation Finalization & Production Polish
+- **Stage 8:** Training, Results, Comparison & Prediction Workspaces (Workspaces 3–6)
+- **Stage 9:** End-to-End Testing & Edge-Case Hardening
+- **Stage 10:** Documentation Finalization & Production Polish
 
 ## Implemented Features
-- **Configuration, Logging & Uniform Errors (Stage 2 & 5):** Validated `Settings`, centralized logging, JSON-safe `ErrorResponse` handlers (`jsonable_encoder` for Pydantic v2 `ValueError` validation contexts), and `GET /health` + static serving.
-- **CSV/Excel Upload, Profiling & Target Analysis (Stage 3):** Safe ingestion, `NaN`/`Inf` sanitization, last-column default target, `classification` vs. `regression` suggestion with manual override, and Stage 3 UI controls.
-- **Leakage-Free Preprocessing, Model Registry, Evaluation & Joblib Persistence (Stage 4):** Split-first `ColumnTransformer` + estimator pipelines for 6 classification and 6 regression models, detailed vs. sequential summary evaluation, and `ArtifactService` (`bundle.joblib` + `metadata.json`).
-- **Training, Artifact Lookup & Single-Row Inference APIs (Stage 5):**
-  - `GET /api/models` (optional `task_type` filter returning model catalog).
-  - `GET /api/models/{model_id}` (returns persisted `ModelArtifactMetadata` and `feature_schema`).
-  - `POST /api/train/single` (trains selected model, persists artifact, returns `model_id`, `feature_schema`, detailed metrics & Chart.js payloads).
-  - `POST /api/train/all` (trains all task-appropriate models sequentially, ranks & persists #1 best model as `best_model_id`, returns leaderboard & summary comparison chart data).
-  - `POST /api/predict` (validates single-row features against persisted schema, executes `predict_from_bundle`, returns prediction and classification probabilities).
+- **Backend Core, ML Engine, APIs & Training Durations (Stages 2–5 & 7):** Full FastAPI + Scikit-learn + Joblib backend plus additive `training_time_sec` (`SingleModelEvaluation`, `LeaderboardEntry`) and `total_training_time_sec` (`AllModelsComparisonResult`).
+- **Full-Width Developer Shell & Light/Dark Theme (Stage 7):** Sticky sidebar (6 workspaces with readiness pills and active dataset/model summary), topbar (title, API health pill, `localStorage`-persisted Light/Dark toggle), mobile drawer, and global `[hidden], .is-hidden { display: none !important; }` guard.
+- **State & Hash Router (`state.js`, `router.js`):** Preserves dataset, target/task, activity log, and theme across workspace switches; unknown hashes fall back to `#overview`.
+- **Workspace 1 — Overview:** Product guide, 4-step workflow cards, live Active Dataset & Active Model cards (with crisp empty states), real in-session Recent Activity feed, and quick workspace navigation.
+- **Workspace 2 — Dataset:** Drag-and-drop/file-picker upload (`.csv`, `.xlsx`), 5-metric KPI strip, interactive Target Column & Task Type controls (default last column, auto-suggestion, manual override, warnings), and tabbed `Column Profiling` / `Sample Data Preview` inspector.
+- **Workspaces 3–6 Shells:** Clean placeholder/readiness views wired to `WorkspaceRouter` for Stage 8 implementation.
+
+## 8-Issue Root-Cause Audit Findings (Stage 7)
+1. **Narrow centered layout:** Frontend CSS `.container { max-width: 1180px; margin: 0 auto; }` (`styles.css:35-38`). Fixed with full-width `.app-shell` grid.
+2. **Empty regression cards visible during classification:** Frontend CSS `.chart-card { display: flex; }` (`styles.css:523`) overrode user-agent `[hidden] { display: none; }`. Fixed with `[hidden], .is-hidden { display: none !important; }` + workspace isolation.
+3. **ROC curve not showing visible data:** Combination of CSS `[hidden]` override on `#roc-canvas-wrap` + dataset characteristic (`evaluator.py:129-143` intentionally returns `roc_curve: null` for multiclass targets; binary targets emit `{fpr, tpr, auc}`).
+4. **Model comparison leaderboard appearing empty:** Frontend CSS `.results-panel { display: grid; }` (`styles.css:486`) overrode `#all-results-panel[hidden]`, exposing an empty table before All Models ran. Fixed via `[hidden] !important` + dedicated Workspace 5.
+5. **Best-model selection showing a dash (`-`):** Same CSS `[hidden]` override exposed `<h3 id="best-model-title">—</h3>` (`index.html:299`) prior to All Models training. Fixed via `[hidden] !important` + dedicated Workspace 5.
+6. **Custom inference age value outside displayed range:** `preprocessing.py:74-89` computes `min_value`, `max_value`, and `median_value` strictly from `X_train[col]` (`min <= median <= max` always holds); `main.js` did not hard-clamp inputs (allowing extrapolation) and `ColumnProfile` shows full-dataset range while `FeatureSpec` shows `X_train` range. No backend defect; Stage 8 UI will label `Training range` clearly.
+7. **Lack of workflow separation:** Single long `<main>` page (`index.html`) stacked all 4 steps and both result modes. Fixed with 6-workspace router (`router.js`).
+8. **Excessive vertical scrolling:** Caused by issues #1, #2, #4, and #7 combined. Fixed with full-width single-active-workspace layout.
 
 ## Architecture Decisions
-- **Service-Layer Delegation:** `routes/train.py` and `routes/predict.py` remain thin HTTP controllers delegating target/task validation, training, artifact saving, and bundle inference to `TrainingService` and `InferenceService` with zero duplicated ML logic.
-- **Lightweight Metadata Inspection:** Added `ArtifactService.load_metadata(model_id)` for `GET /api/models/{model_id}` so the frontend can inspect `feature_schema` without deserializing the Joblib binary bundle.
-- **JSON-Safe Validation Errors:** `backend/core/errors.py` uses `fastapi.encoders.jsonable_encoder` and `HTTP_422_UNPROCESSABLE_CONTENT` so Pydantic v2 custom `@field_validator` `ValueError` contexts serialize cleanly to JSON.
+- **Backwards-Compatible Duration Fields:** Added `training_time_sec` and `total_training_time_sec` (measured via `time.perf_counter()`) alongside existing `train_duration_ms` so existing contracts remain untouched.
+- **CSS Specificity Guard:** Placed `[hidden], .is-hidden { display: none !important; }` at the top of `styles.css` so flex/grid utility classes never leak hidden panels.
+- **Zero-Build Modular Vanilla JS:** Organized frontend into `state.js`, `api.js`, `charts.js`, `router.js`, and `main.js` (reconciled in `ARCHITECTURE.md`).
 
 ## Known Issues
-- Legacy binary `.xls` files require `xlrd` (not in `requirements.txt`); `.xls` uploads return HTTP 400 (`unsupported_excel_engine`).
-- `SVC(probability=True)` emits a `FutureWarning` in `scikit-learn 1.9.1` noting `probability` deprecation in 1.11.
-- `fastapi.testclient.TestClient` logs a non-fatal `StarletteDeprecationWarning` with `httpx 0.29.0`.
+- Live Chrome/Playwright interactive browser test was not executed (`playwright` is not installed in `.venv` and Chrome remote debugging was not active).
+- Legacy binary `.xls` files require `xlrd` (returns HTTP 400 `unsupported_excel_engine`).
+- Non-fatal warnings: `StarletteDeprecationWarning` on `TestClient` (`httpx 0.29.0`) and `FutureWarning` on `SVC(probability=True)` (`scikit-learn 1.9.1`).
 
 ## Test Results
-- **Full `pytest` Run (`.\.venv\Scripts\python.exe -m pytest -v`):**
-  - **18 passed, 0 failed** in `5.55s` (`5` API integration & edge-case tests in `tests/test_training_inference_api.py` + `6` in `tests/test_ml_core.py` + `7` in `tests/test_upload_profiling.py`).
-- **Live `uvicorn` Full Stages 0–5 HTTP End-to-End Audit (`backend.main:app` on port `8017`):**
-  - **Passed:** Health/static assets/JSON `404` -> Classification `.csv` flow (upload -> target -> `/api/models` -> `/api/train/single` -> `/api/models/{id}` -> `/api/predict` with `None`, unseen category, & extra key -> `/api/train/all` -> `/api/predict` on `best_model_id`) -> Regression `.xlsx` flow (upload -> manual override check -> target -> `/api/models` -> `/api/train/single` -> `/api/models/{id}` -> `/api/predict` -> `/api/train/all` -> `/api/predict` on `best_model_id`) -> 7 negative JSON `ErrorResponse` checks (`dataset_not_found`, `model_not_found`, `invalid_model_key`, `invalid_task_override`, `validation_error` x2, `invalid_feature_value`) (`FULL_AUDIT_OK`). Temporary datasets and artifacts cleaned up afterwards.
-- **Stage 6 Browser Chart.js E2E Checks:** Not executed (frontend training/charting/inference UI scheduled for Stage 6).
+- **JavaScript Syntax Checks (`node --check` on `state.js`, `api.js`, `charts.js`, `router.js`, `main.js`):** **Passed** (exit code `0`).
+- **DOM ID & XSS Audit (`frontend/index.html` vs. `state.js`, `router.js`, `main.js`):** **Passed** (`54` referenced DOM IDs verified; `.innerHTML` used only to clear containers `= ""`).
+- **Full `pytest` Run (`.\.venv\Scripts\python.exe -m pytest -v`):** **18 passed, 0 failed** in `5.52s` (including new `training_time_sec` and `total_training_time_sec` assertions).
+- **Live `uvicorn` Static Assets + WS 1–2 APIs + Node VM `StateStore`/`WorkspaceRouter` Verification (port `8021`):** **Passed** (`STAGE7_SHELL_OK { staticCount: 8, fallbackWorkspace: 'overview', theme: 'dark', activities: 2 }`) — verified HTTP 200 on all 8 HTML/CSS/JS files, CSV upload, target analysis + manual override, `#unknown_route` fallback to `overview`, dark theme `localStorage` persistence, and `activityLog` updates. Temporary files cleaned up afterwards.
+- **Live Browser Render Check:** Not executed (no headless browser runner in `.venv` / Chrome remote debugging inactive).
 
 ## Important Files and Modules
-- `backend/schemas/training.py` & `backend/schemas/inference.py` — Stage 5 API request/response contracts (`ModelsListResponse`, `SingleTrainRequest`/`Response`, `AllModelsTrainRequest`/`Response`, `PredictRequest`/`Response`).
-- `backend/services/training_service.py` & `backend/services/inference_service.py` — Orchestration services for model catalog, training, metadata lookup, and prediction.
-- `backend/services/artifact_service.py` — Added `load_metadata(model_id)`.
-- `backend/routes/train.py`, `backend/routes/predict.py`, `backend/main.py` — Stage 5 REST endpoints and router registration.
-- `backend/core/errors.py` — `jsonable_encoder` fix for Pydantic v2 validation errors.
-- `tests/test_training_inference_api.py` — Stage 5 HTTP API integration test suite.
+- `backend/schemas/training.py` & `backend/ml/trainer.py` — Additive `training_time_sec` & `total_training_time_sec`.
+- `frontend/css/tokens.css` & `frontend/css/styles.css` — Light/dark design system and full-width 6-workspace shell.
+- `frontend/index.html` — Persistent sidebar, topbar, Overview (WS 1), Dataset (WS 2), and Stage 8 shells (WS 3–6).
+- `frontend/js/state.js` & `frontend/js/router.js` — Centralized `StateStore` and hash `WorkspaceRouter`.
+- `frontend/js/main.js` — Overview & Dataset controllers.
 
 ## Next Recommended Action
-User commits and pushes Stage 5 changes, then proceed to **Stage 6: Frontend UI & Chart.js Visualizations**.
+User commits and pushes Stage 7 changes, then proceed to **Stage 8: Training, Results, Comparison & Prediction Workspaces (Workspaces 3–6)**.

@@ -1,187 +1,504 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ML Dashboard — No-Code Machine Learning</title>
+  <title>ML Dashboard — No-Code Machine Learning Studio</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/js/state.js" defer></script>
+  <script src="/js/api.js" defer></script>
   <script src="/js/charts.js" defer></script>
+  <script src="/js/router.js" defer></script>
   <script src="/js/main.js" defer></script>
 </head>
 <body>
-  <header class="app-header">
-    <div class="container header-inner">
-      <div>
-        <h1>ML Dashboard</h1>
-        <p class="subtitle">No-code tabular machine learning studio</p>
-      </div>
-      <div class="health-pill" id="health-status" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span class="status-text">Checking API...</span>
-      </div>
-    </div>
-  </header>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
-  <main class="container workflow-grid">
-    <!-- Step 1: Upload & Dataset Preview -->
-    <section class="card" id="section-upload">
-      <div class="card-header">
-        <span class="step-badge">Step 1</span>
-        <h2>Upload &amp; Dataset Preview</h2>
-      </div>
-
-      <form id="upload-form" class="upload-controls">
-        <label class="dropzone" id="upload-dropzone" for="dataset-file-input">
-          <input
-            type="file"
-            id="dataset-file-input"
-            name="file"
-            accept=".csv,.xlsx,.xls"
-            hidden
-          />
-          <span class="dropzone-title">Drop a CSV or Excel file here, or click to browse</span>
-          <span class="dropzone-meta" id="selected-file-label">Supported: .csv, .xlsx, .xls</span>
-        </label>
-        <div class="upload-actions">
-          <button type="submit" class="btn btn-primary" id="upload-submit-btn" disabled>
-            Upload &amp; Profile Dataset
+  <div class="app-shell">
+    <!-- Persistent Left Sidebar -->
+    <aside class="sidebar" id="app-sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <a href="#overview" class="brand-link" data-nav-target="overview">
+            <span class="brand-mark" aria-hidden="true">ML</span>
+            <span>
+              <span class="brand-title">ML Dashboard</span>
+              <span class="brand-sub">No-Code Studio</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            class="icon-btn sidebar-close-btn"
+            id="sidebar-close-btn"
+            aria-label="Close navigation"
+          >
+            ✕
           </button>
         </div>
-      </form>
 
-      <div class="alert alert-error" id="upload-error" role="alert" hidden></div>
+        <div>
+          <div class="nav-section-label">Workspaces</div>
+          <nav class="sidebar-nav">
+            <button type="button" class="nav-item is-active" data-nav="overview" id="nav-overview">
+              <span class="nav-item-left">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>Overview</span>
+              </span>
+            </button>
 
-      <div id="dataset-overview" class="dataset-overview" hidden>
-        <div class="kpi-grid" id="dataset-kpis">
-          <div class="kpi-item">
-            <span class="kpi-label">File</span>
-            <strong class="kpi-value" id="kpi-filename">—</strong>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Rows</span>
-            <strong class="kpi-value" id="kpi-rows">—</strong>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Columns</span>
-            <strong class="kpi-value" id="kpi-cols">—</strong>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Default Target</span>
-            <strong class="kpi-value" id="kpi-default-target">—</strong>
-          </div>
-        </div>
+            <button type="button" class="nav-item" data-nav="dataset" id="nav-dataset">
+              <span class="nav-item-left">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                <span>Dataset</span>
+              </span>
+              <span class="nav-status-pill" id="nav-pill-dataset">Empty</span>
+            </button>
 
-        <div class="subpanel">
-          <h3>Column Profiles</h3>
-          <div class="table-scroll">
-            <table class="data-table" id="profile-table">
-              <thead>
-                <tr>
-                  <th>Column</th>
-                  <th>Semantic Type</th>
-                  <th>Dtype</th>
-                  <th>Missing</th>
-                  <th>Unique</th>
-                  <th>Sample Values</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
+            <button type="button" class="nav-item" data-nav="train" id="nav-train">
+              <span class="nav-item-left">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>Configure &amp; Train</span>
+              </span>
+            </button>
 
-        <div class="subpanel">
-          <h3>Sample Preview (First 10 Rows)</h3>
-          <div class="table-scroll">
-            <table class="data-table" id="preview-table">
-              <thead></thead>
-              <tbody></tbody>
-            </table>
-          </div>
+            <button type="button" class="nav-item" data-nav="results" id="nav-results">
+              <span class="nav-item-left">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                <span>Model Results</span>
+              </span>
+              <span class="nav-status-pill" id="nav-pill-results">—</span>
+            </button>
+
+            <button type="button" class="nav-item" data-nav="comparison" id="nav-comparison">
+              <span class="nav-item-left">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Model Comparison</span>
+              </span>
+              <span class="nav-status-pill" id="nav-pill-comparison">—</span>
+            </button>
+
+            <button type="button" class="nav-item" data-nav="predictions" id="nav-predictions">
+              <span class="nav-item-left">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+                <span>Predictions</span>
+              </span>
+              <span class="nav-status-pill" id="nav-pill-predictions">—</span>
+            </button>
+          </nav>
         </div>
       </div>
-    </section>
 
-    <!-- Step 2: Target Column & Task Selection -->
-    <section class="card" id="section-target">
-      <div class="card-header">
-        <span class="step-badge">Step 2</span>
-        <h2>Target Column &amp; Task Selection</h2>
+      <div class="sidebar-footer">
+        <div class="sidebar-meta-row">
+          <span>Dataset</span>
+          <span class="sidebar-meta-val mono" id="sidebar-dataset-name">None</span>
+        </div>
+        <div class="sidebar-meta-row">
+          <span>Target / Task</span>
+          <span class="sidebar-meta-val mono" id="sidebar-target-task">—</span>
+        </div>
+        <div class="sidebar-meta-row">
+          <span>Active Model</span>
+          <span class="sidebar-meta-val mono" id="sidebar-active-model">None</span>
+        </div>
       </div>
+    </aside>
 
-      <p class="placeholder-note" id="target-placeholder">
-        Upload a dataset in Step 1 to select the target column and configure the task type.
-      </p>
-
-      <div class="alert alert-error" id="target-error" role="alert" hidden></div>
-
-      <div id="target-config-panel" class="target-config-panel" hidden>
-        <div class="target-controls-grid">
-          <div class="form-field">
-            <label for="target-column-select">Target Column (defaults to last column)</label>
-            <select id="target-column-select" class="select-input"></select>
+    <!-- Main Content Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open navigation menu"
+          >
+            ☰ Menu
+          </button>
+          <div class="topbar-title-group">
+            <h1 class="topbar-title" id="topbar-workspace-title">Overview</h1>
+            <p class="topbar-subtitle" id="topbar-workspace-subtitle">
+              Session status, guided workflow, and recent activity
+            </p>
           </div>
+        </div>
 
-          <div class="form-field">
-            <span class="field-label">Task Type (Auto-Suggested &amp; Manual Override)</span>
-            <div class="task-toggle-group" role="group" aria-label="Task Type Selection">
-              <button
-                type="button"
-                class="task-btn"
-                id="task-btn-classification"
-                data-task="classification"
-              >
-                Classification
+        <div class="topbar-actions">
+          <div class="health-pill" id="health-status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">Checking API...</span>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle-btn"
+            aria-label="Toggle color theme"
+          >
+            <span id="theme-toggle-icon" aria-hidden="true">◐</span>
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace-main">
+        <!-- Workspace 1: Overview -->
+        <section class="workspace-view" id="workspace-overview" data-workspace="overview">
+          <div class="surface-card overview-hero">
+            <div>
+              <h2>ML Dashboard Studio</h2>
+              <p>
+                Upload tabular CSV or Excel datasets, profile column types and target tasks, train individual models or compare all estimators sequentially, and run live single-row inference without writing code.
+              </p>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="btn btn-primary" data-go="dataset" id="overview-btn-dataset">
+                Upload Dataset
               </button>
-              <button
-                type="button"
-                class="task-btn"
-                id="task-btn-regression"
-                data-task="regression"
-              >
-                Regression
+              <button type="button" class="btn btn-secondary" data-go="train" id="overview-btn-train">
+                Configure &amp; Train
+              </button>
+              <button type="button" class="btn btn-secondary" data-go="predictions" id="overview-btn-predict">
+                Predictions
               </button>
             </div>
-            <div class="task-meta-row">
-              <span class="badge badge-info" id="suggested-task-badge">Suggested: —</span>
-              <span class="badge badge-override" id="override-badge" hidden>Manual Override</span>
-            </div>
-            <p class="field-hint" id="suggestion-reason"></p>
           </div>
-        </div>
 
-        <div class="target-diagnostics" id="target-diagnostics">
-          <div class="diag-stats" id="target-stats"></div>
-          <div class="alert alert-warning" id="target-warnings" hidden></div>
-        </div>
-      </div>
-    </section>
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">4-Step Workflow</h3>
+                <p class="card-desc">Navigate workspaces independently while preserving your active dataset and trained models.</p>
+              </div>
+            </div>
+            <div class="workflow-guide-grid">
+              <div class="guide-step">
+                <span class="guide-step-num">01 / DATASET</span>
+                <h4>Upload &amp; Profile</h4>
+                <p>Import .csv or .xlsx files, inspect missingness and types, and verify target column &amp; task override.</p>
+              </div>
+              <div class="guide-step">
+                <span class="guide-step-num">02 / TRAIN</span>
+                <h4>Configure &amp; Fit</h4>
+                <p>Choose Single Model diagnostics or All Models sequential comparison with configurable test split.</p>
+              </div>
+              <div class="guide-step">
+                <span class="guide-step-num">03 / EVALUATE</span>
+                <h4>Inspect Diagnostics</h4>
+                <p>Review confusion matrices, ROC curves, residual plots, feature importances, and ranked leaderboards.</p>
+              </div>
+              <div class="guide-step">
+                <span class="guide-step-num">04 / PREDICT</span>
+                <h4>Single-Row Inference</h4>
+                <p>Test custom inputs against the persisted Joblib preprocessing and estimator pipeline.</p>
+              </div>
+            </div>
+          </div>
 
-    <!-- Step 3: Model Training & Visualizations (Stages 5–6) -->
-    <section class="card" id="section-training">
-      <div class="card-header">
-        <span class="step-badge">Step 3</span>
-        <h2>Model Training &amp; Visualizations</h2>
-      </div>
-      <p class="placeholder-note">
-        Single Model detailed evaluation and All Models sequential comparison with Chart.js visualizations will be enabled in Stage 5–6.
-      </p>
-      <div class="chart-stage" id="chart-stage" hidden>
-        <canvas id="primary-chart"></canvas>
-      </div>
-    </section>
+          <div class="status-grid-2">
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Active Dataset</h3>
+                  <p class="card-desc">Currently loaded dataset and target configuration.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" data-go="dataset">Open Dataset</button>
+              </div>
+              <div class="empty-state" id="overview-dataset-empty">
+                <h4>Not uploaded</h4>
+                <p>Upload a CSV or Excel dataset in the Dataset workspace to begin profiling.</p>
+                <button type="button" class="btn btn-primary" data-go="dataset">Upload Dataset</button>
+              </div>
+              <div class="kv-list" id="overview-dataset-details" hidden>
+                <div class="kv-item">
+                  <span class="kv-label">Filename</span>
+                  <span class="kv-value mono" id="ov-ds-name">—</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">Shape</span>
+                  <span class="kv-value mono" id="ov-ds-shape">—</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">Target Column</span>
+                  <span class="kv-value mono" id="ov-ds-target">—</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">Task Type</span>
+                  <span class="kv-value" id="ov-ds-task">—</span>
+                </div>
+              </div>
+            </div>
 
-    <!-- Step 4: Custom Single-Row Inference (Stages 5–6) -->
-    <section class="card" id="section-inference">
-      <div class="card-header">
-        <span class="step-badge">Step 4</span>
-        <h2>Custom Single-Row Inference</h2>
-      </div>
-      <p class="placeholder-note">
-        Dynamic single-row prediction using the active trained Joblib pipeline will be enabled in Stage 5–6.
-      </p>
-    </section>
-  </main>
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Active Trained Model</h3>
+                  <p class="card-desc">Pipeline ready for evaluation and custom inference.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" data-go="train">Configure &amp; Train</button>
+              </div>
+              <div class="empty-state" id="overview-model-empty">
+                <h4>None trained</h4>
+                <p>Train a Single Model or run All Models Comparison once a dataset is ready.</p>
+                <button type="button" class="btn btn-secondary" data-go="train">Go to Configure &amp; Train</button>
+              </div>
+              <div class="kv-list" id="overview-model-details" hidden>
+                <div class="kv-item">
+                  <span class="kv-label">Model</span>
+                  <span class="kv-value" id="ov-model-name">—</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">Mode</span>
+                  <span class="kv-value" id="ov-model-mode">—</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">Primary Metric</span>
+                  <span class="kv-value mono" id="ov-model-metric">—</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">Model ID</span>
+                  <span class="kv-value mono" id="ov-model-id">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Recent Session Activity</h3>
+                <p class="card-desc">Live log of dataset uploads, target updates, and training runs in this session.</p>
+              </div>
+            </div>
+            <div class="empty-state" id="overview-activity-empty">
+              <h4>No activity recorded yet</h4>
+              <p>Actions performed during this session appear here automatically.</p>
+            </div>
+            <ul class="activity-list" id="overview-activity-list" hidden></ul>
+          </div>
+        </section>
+
+        <!-- Workspace 2: Dataset -->
+        <section class="workspace-view" id="workspace-dataset" data-workspace="dataset" hidden>
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Upload Tabular Dataset</h2>
+                <p class="card-desc">Upload a CSV or Excel (.xlsx) file to inspect column statistics and configure your prediction target.</p>
+              </div>
+            </div>
+
+            <form id="upload-form" class="upload-form">
+              <label class="dropzone" id="upload-dropzone" for="dataset-file-input">
+                <input
+                  type="file"
+                  id="dataset-file-input"
+                  name="file"
+                  accept=".csv,.xlsx,.xls"
+                  hidden
+                />
+                <span class="dropzone-title">Drop a CSV or Excel file here, or click to browse</span>
+                <span class="dropzone-meta" id="selected-file-label">Supported formats: .csv, .xlsx (max 50 MB by default)</span>
+              </label>
+              <div class="upload-actions">
+                <button type="submit" class="btn btn-primary" id="upload-submit-btn" disabled>
+                  <span class="btn-spinner" id="upload-spinner" hidden></span>
+                  <span id="upload-btn-label">Upload &amp; Profile Dataset</span>
+                </button>
+              </div>
+            </form>
+
+            <div class="alert alert-error" id="upload-error" role="alert" hidden></div>
+          </div>
+
+          <div id="dataset-loaded-region" class="workspace-view" hidden>
+            <div class="kpi-strip">
+              <div class="kpi-box">
+                <span class="kv-label">File</span>
+                <span class="kv-value mono" id="kpi-filename">—</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kv-label">Rows</span>
+                <span class="kv-value mono" id="kpi-rows">—</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kv-label">Columns</span>
+                <span class="kv-value mono" id="kpi-cols">—</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kv-label">Missing Cells</span>
+                <span class="kv-value mono" id="kpi-missing-cells">—</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kv-label">Numeric / Categorical</span>
+                <span class="kv-value mono" id="kpi-type-split">—</span>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Target Column &amp; Task Configuration</h3>
+                  <p class="card-desc">Target defaults to the last column; review the suggested task type or override manually.</p>
+                </div>
+                <button type="button" class="btn btn-primary" data-go="train" id="dataset-next-train-btn">
+                  Continue to Configure &amp; Train →
+                </button>
+              </div>
+
+              <div class="alert alert-error" id="target-error" role="alert" hidden></div>
+
+              <div class="target-controls-grid">
+                <div class="form-field">
+                  <label for="target-column-select">Target Column (defaults to last column)</label>
+                  <select id="target-column-select" class="select-input"></select>
+                </div>
+
+                <div class="form-field">
+                  <span class="field-label">Task Type (Auto-Suggested &amp; Manual Override)</span>
+                  <div class="task-toggle-group" role="group" aria-label="Task Type Selection">
+                    <button
+                      type="button"
+                      class="task-btn"
+                      id="task-btn-classification"
+                      data-task="classification"
+                    >
+                      Classification
+                    </button>
+                    <button
+                      type="button"
+                      class="task-btn"
+                      id="task-btn-regression"
+                      data-task="regression"
+                    >
+                      Regression
+                    </button>
+                  </div>
+                  <div class="task-meta-row">
+                    <span class="badge badge-info" id="suggested-task-badge">Suggested: —</span>
+                    <span class="badge badge-override" id="override-badge" hidden>Manual Override</span>
+                  </div>
+                  <p class="field-hint" id="suggestion-reason"></p>
+                </div>
+              </div>
+
+              <div class="diag-stats" id="target-stats"></div>
+              <div class="alert alert-warning" id="target-warnings" hidden></div>
+            </div>
+
+            <div class="surface-card">
+              <div class="tabs-bar" role="tablist" aria-label="Dataset Inspection Tabs">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  class="tab-btn is-active"
+                  id="tab-btn-profiles"
+                  data-dataset-tab="profiles"
+                >
+                  Column Profiling
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  class="tab-btn"
+                  id="tab-btn-preview"
+                  data-dataset-tab="preview"
+                >
+                  Sample Data Preview (First 10 Rows)
+                </button>
+              </div>
+
+              <div id="tab-panel-profiles">
+                <div class="table-scroll">
+                  <table class="data-table" id="profile-table">
+                    <thead>
+                      <tr>
+                        <th>Column</th>
+                        <th>Semantic Type</th>
+                        <th>Dtype</th>
+                        <th>Missing</th>
+                        <th>Unique</th>
+                        <th>Sample Values</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="tab-panel-preview" hidden>
+                <div class="table-scroll">
+                  <table class="data-table" id="preview-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Workspace 3: Configure & Train (Full Implementation in Stage 8) -->
+        <section class="workspace-view" id="workspace-train" data-workspace="train" hidden>
+          <div class="surface-card">
+            <div class="empty-state">
+              <span class="badge badge-info">Stage 8 Workspace</span>
+              <h3>Configure &amp; Train</h3>
+              <p id="placeholder-train-status">
+                Upload and configure a dataset in the Dataset workspace first, then Stage 8 will enable Single Model and All Models sequential training controls here.
+              </p>
+              <button type="button" class="btn btn-secondary" data-go="dataset">Go to Dataset</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Workspace 4: Model Results (Full Implementation in Stage 8) -->
+        <section class="workspace-view" id="workspace-results" data-workspace="results" hidden>
+          <div class="surface-card">
+            <div class="empty-state">
+              <span class="badge badge-info">Stage 8 Workspace</span>
+              <h3>Model Results</h3>
+              <p>
+                Detailed Single Model metrics, confusion matrix heatmap, ROC curve, residual scatter plots, and feature importances will render here in Stage 8.
+              </p>
+              <button type="button" class="btn btn-secondary" data-go="overview">Back to Overview</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Workspace 5: Model Comparison (Full Implementation in Stage 8) -->
+        <section class="workspace-view" id="workspace-comparison" data-workspace="comparison" hidden>
+          <div class="surface-card">
+            <div class="empty-state">
+              <span class="badge badge-info">Stage 8 Workspace</span>
+              <h3>Model Comparison</h3>
+              <p>
+                Ranked All Models sequential leaderboard, best-model banner, real training durations, and comparison charts will render here in Stage 8.
+              </p>
+              <button type="button" class="btn btn-secondary" data-go="overview">Back to Overview</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Workspace 6: Predictions (Full Implementation in Stage 8) -->
+        <section class="workspace-view" id="workspace-predictions" data-workspace="predictions" hidden>
+          <div class="surface-card">
+            <div class="empty-state">
+              <span class="badge badge-info">Stage 8 Workspace</span>
+              <h3>Predictions</h3>
+              <p>
+                Dynamic single-row inference form generated from the active Joblib pipeline schema and probability breakdown will render here in Stage 8.
+              </p>
+              <button type="button" class="btn btn-secondary" data-go="overview">Back to Overview</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
 </body>
 </html>
