@@ -10,12 +10,12 @@
 - **Stage 6:** Initial Single-Page Frontend UI & Chart.js — Built initial 4-step single-page UI and `ChartRegistry` verified across backend/charts integration.
 - **Stage 7:** Root-Cause Audit, Design System & Persistent Workspace Shell (Workspaces 1 & 2) — Completed 8-issue root-cause audit, added backwards-compatible `training_time_sec` / `total_training_time_sec` to `backend/schemas/training.py` and `backend/ml/trainer.py`, built the full-width light/dark developer shell (`tokens.css`, `styles.css`, `state.js`, `router.js`), and implemented Workspaces 1 (`Overview`) and 2 (`Dataset`).
 - **Stage 8:** Training, Model Results, Model Comparison & Predictions Workspaces (Workspaces 3–6) — Implemented Workspaces 3 (`Configure & Train`), 4 (`Model Results` — Single Model only), 5 (`Model Comparison` — All Models only), and 6 (`Predictions` — dynamic `feature_schema` form with model source switching and probability chart) inside `frontend/index.html`, `frontend/css/styles.css`, `frontend/js/state.js`, `frontend/js/workspaces.js`, `frontend/js/main.js`, and theme-aware `frontend/js/charts.js`.
+- **Stage 9:** End-to-End Testing & Edge-Case Hardening — Hardened binary/corrupt CSV and malformed `.xlsx` ingestion (`backend/ml/data_loader.py`), boolean rejection on numeric single-row inference (`backend/ml/inference.py`), special-character/XSS feature DOM lookup (`frontend/js/workspaces.js`), and added dedicated E2E edge-case suite (`tests/test_e2e_edge_cases.py`).
 
 ## Current Stage
-Stage 8 completed; awaiting Stage 9.
+Stage 9 completed; awaiting Stage 10.
 
 ## Pending Stages
-- **Stage 9:** End-to-End Testing & Edge-Case Hardening
 - **Stage 10:** Documentation Finalization & Production Polish
 
 ## Implemented Features
@@ -27,6 +27,11 @@ Stage 8 completed; awaiting Stage 9.
   - **Workspace 5 (`Model Comparison` — All Models):** Best Model banner with `total_training_time_sec` and succeeded/failed counts, ranked leaderboard table with individual `training_time_sec` and isolated failed-model badges, Primary Metric Comparison bar chart, and Training Duration Comparison bar chart.
   - **Workspace 6 (`Predictions`):** Active model banner with optional switcher between latest Single Model & All Models Best Model when both exist in session, dynamic `feature_schema` inputs explicitly labeled `Training range: min to max (median: X)`, custom/unseen categorical input, `"Fill Training Defaults"`, `"Clear Form"`, finite-number validation, and classification probability bar chart (`0%–100%`).
   - **Theme-Aware `ChartRegistry` (`frontend/js/charts.js`):** Reads Light/Dark CSS custom properties via `getComputedStyle` and re-renders active charts cleanly when toggling theme.
+- **Stage 9 Edge-Case & Security Hardening:**
+  - `backend/ml/data_loader.py`: Rejects binary/null-byte `.csv` uploads (`corrupt_csv`, HTTP 400) and malformed `.xlsx` zip/XML uploads (`corrupt_excel`, HTTP 400) cleanly instead of unhandled exceptions.
+  - `backend/ml/inference.py`: Rejects Python `bool` inputs passed for `numeric` features (`invalid_feature_value`, HTTP 400).
+  - `frontend/js/workspaces.js`: Replaces `CSS.escape`-based attribute selector queries with `_findFeatureElement` and `_findCustomInput` iterating `dataset` properties directly so HTML/quotes/special characters in column names resolve safely.
+  - `tests/test_e2e_edge_cases.py`: 6 end-to-end edge-case tests covering multiclass & sparse classes, messy mixed missing/ID/constant/datetime/XSS-header datasets, single-feature/tiny/all-filtered failures, duplicate Excel headers & `latin-1` CSVs, negative `R²` & constant-target regression, and path-traversal/corrupt/malformed security checks.
 
 ## Architecture Decisions
 - **Modular Workspace View Layer:** Separated Workspaces 3–6 view rendering and event handlers into `frontend/js/workspaces.js` (`WorkspaceViews`), keeping `main.js` focused on bootstrap, theme wiring, and Workspaces 1–2 (reconciled in `ARCHITECTURE.md`).
@@ -39,18 +44,20 @@ Stage 8 completed; awaiting Stage 9.
 - Non-fatal warnings: `StarletteDeprecationWarning` on `TestClient` (`httpx 0.29.0`) and `FutureWarning` on `SVC(probability=True)` (`scikit-learn 1.9.1`).
 
 ## Test Results
-- **JavaScript Syntax Checks (`node --check` on `state.js`, `api.js`, `charts.js`, `router.js`, `workspaces.js`, `main.js`):** **Passed** (exit code `0`).
-- **DOM ID & XSS Audit (`frontend/index.html` vs. `state.js`, `router.js`, `workspaces.js`, `main.js`):** **Passed** (`110` referenced DOM IDs verified; `.innerHTML` used strictly to clear containers `= ""` while rendering data via `textContent`).
-- **Full `pytest` Run (`.\.venv\Scripts\python.exe -m pytest -v`):** **18 passed, 0 failed** in `7.75s` (`tests/test_ml_core.py`, `tests/test_training_inference_api.py`, `tests/test_upload_profiling.py`).
-- **Live `uvicorn` + Node VM Stages 0–8 Pre-Push Audit (port `8023`):** **Passed** (`FULL_STAGES_0_8_AUDIT_OK { staticFilesVerified: 9, renderedCount: 14, destroyedCount: 8, themeTested: 'dark' }`) — verified HTTP 200 on all 9 HTML/CSS/JS assets, `/health`, JSON `404`/`400`/`422` errors, binary & multiclass `.csv` classification (`roc_curve: null`, KNN `feature_importance: null`), `.xlsx` regression (`ridge` + SVR `feature_importance: null`), failed-model exclusion from `renderAllModelsDuration`, dual `single` <-> `all_best` switching, Light->Dark theme chart re-rendering (`#ffffff` -> `#111827`), degenerate `minX === maxX` residual padding, and `singleModelChoice`/`allBestModelChoice` reset on target change. Temporary files removed afterwards.
-- **Live Browser Render Check:** Not executed (`playwright` is not installed in `.venv` and Chrome remote debugging was not active).
+- **JavaScript Syntax Checks (`node --check` on `state.js`, `api.js`, `router.js`, `charts.js`, `workspaces.js`, `main.js`):** **Passed** (exit code `0`).
+- **DOM ID & XSS Audit (`frontend/index.html` vs. `state.js`, `api.js`, `router.js`, `charts.js`, `workspaces.js`, `main.js`):** **Passed** (`DOM_AND_XSS_OK: {'html_ids': 147, 'referenced_ids': 110}`; all non-clearing DOM updates use `textContent`).
+- **Full `pytest` Run (`.\.venv\Scripts\python.exe -m pytest -v`):** **24 passed, 0 failed** in `7.33s` (`3 warnings`: `StarletteDeprecationWarning` and `SVC(probability=True)` `FutureWarning`) across `tests/test_e2e_edge_cases.py`, `tests/test_ml_core.py`, `tests/test_training_inference_api.py`, and `tests/test_upload_profiling.py`.
+- **Live `uvicorn` (port `8765`) + Node VM Edge-Case Audit:** **Passed** (`LIVE_HTTP_OK` + `NODE_VM_OK`: verified multiclass `roc_curve: null` & `3`-class prediction, `corrupt_csv`, `corrupt_excel`, path traversal `invalid_model_id`, zero-variance constant regression leaderboard & `3`-bin histogram, `17` rendered Chart.js configs across Light and Dark themes, XSS/special-character feature names in inference grid, and `7`-row leaderboard with failed entry isolation; runtime directories cleaned afterwards).
+- **Live Browser Render Check:** Not executed (`playwright` is not installed in `.venv` and Chrome remote debugging was unavailable).
 
 ## Important Files and Modules
+- `backend/ml/data_loader.py` & `backend/ml/inference.py` — Hardened corrupt CSV/Excel ingestion and boolean-in-numeric inference guards.
+- `tests/test_e2e_edge_cases.py` — Stage 9 end-to-end messy dataset, regression/multiclass corner-case, and API security test suite.
 - `frontend/index.html` & `frontend/css/styles.css` — Full 6-workspace layout, modes, diagnostic grids, leaderboard, and inference form.
 - `frontend/js/state.js` — `StateStore` managing dataset, target, Single/All results, dual prediction model choices, activity log, and theme.
 - `frontend/js/charts.js` — Theme-aware `ChartRegistry` including `renderAllModelsDuration`.
-- `frontend/js/workspaces.js` — `WorkspaceViews` controllers for Workspaces 3–6.
+- `frontend/js/workspaces.js` — `WorkspaceViews` controllers for Workspaces 3–6 with safe `dataset` attribute lookups (`_findFeatureElement` / `_findCustomInput`).
 - `frontend/js/main.js` — Bootstrap, theme re-render wiring, and Workspaces 1–2 controllers.
 
 ## Next Recommended Action
-User commits and pushes Stage 8 changes, then proceed to **Stage 9: End-to-End Testing & Edge-Case Hardening**.
+User commits and pushes Stage 9 changes, then proceed to **Stage 10: Documentation Finalization & Production Polish**.

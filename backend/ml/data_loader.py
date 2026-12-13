@@ -113,6 +113,13 @@ def _normalize_headers(columns: pd.Index) -> list[str]:
 
 def _read_csv_bytes(content: bytes) -> pd.DataFrame:
     """Parse CSV bytes trying UTF-8 first with latin-1 fallback."""
+    if b"\x00" in content:
+        raise AppError(
+            message="CSV file appears to be binary or contains null bytes.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            error_code="corrupt_csv",
+        )
+
     last_error: Exception | None = None
     for encoding in ("utf-8-sig", "utf-8", "latin-1"):
         try:
@@ -125,7 +132,7 @@ def _read_csv_bytes(content: bytes) -> pd.DataFrame:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 error_code="empty_dataset",
             ) from exc
-        except (pd.errors.ParserError, ValueError) as exc:
+        except (pd.errors.ParserError, UnicodeError, ValueError, OSError) as exc:
             raise AppError(
                 message=f"Failed to parse CSV file: {exc}",
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -150,7 +157,7 @@ def _read_excel_bytes(content: bytes, ext: str) -> pd.DataFrame:
             status_code=status.HTTP_400_BAD_REQUEST,
             error_code="unsupported_excel_engine",
         ) from exc
-    except (zipfile.BadZipFile, ValueError, OSError) as exc:
+    except Exception as exc:
         raise AppError(
             message=f"Failed to parse Excel file: {exc}",
             status_code=status.HTTP_400_BAD_REQUEST,

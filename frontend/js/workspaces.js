@@ -608,13 +608,29 @@ const WorkspaceViews = (() => {
     }
   }
 
+  function _findFeatureElement(grid, featureName) {
+    const candidates = grid.querySelectorAll("[data-feature-name]");
+    for (const el of candidates) {
+      if (el.dataset.featureName === featureName) return el;
+    }
+    return null;
+  }
+
+  function _findCustomInput(grid, featureName) {
+    const candidates = grid.querySelectorAll("[data-custom-for]");
+    for (const el of candidates) {
+      if (el.dataset.customFor === featureName) return el;
+    }
+    return null;
+  }
+
   function fillInferenceDefaults() {
     const { activeModel } = window.StateStore.getState();
     const grid = document.getElementById("inference-fields-grid");
     if (!grid || !activeModel) return;
 
     for (const spec of activeModel.featureSchema || []) {
-      const el = grid.querySelector(`[data-feature-name="${CSS.escape(spec.name)}"]`);
+      const el = _findFeatureElement(grid, spec.name);
       if (!el) continue;
 
       if (spec.kind === "numeric") {
@@ -624,7 +640,7 @@ const WorkspaceViews = (() => {
             : "";
       } else if (el instanceof HTMLSelectElement) {
         el.value = spec.default_value ? String(spec.default_value) : "";
-        const customInput = grid.querySelector(`[data-custom-for="${CSS.escape(spec.name)}"]`);
+        const customInput = _findCustomInput(grid, spec.name);
         if (customInput) {
           customInput.hidden = true;
           customInput.value = "";
@@ -639,10 +655,10 @@ const WorkspaceViews = (() => {
     if (!grid || !activeModel) return;
 
     for (const spec of activeModel.featureSchema || []) {
-      const el = grid.querySelector(`[data-feature-name="${CSS.escape(spec.name)}"]`);
+      const el = _findFeatureElement(grid, spec.name);
       if (!el) continue;
       el.value = "";
-      const customInput = grid.querySelector(`[data-custom-for="${CSS.escape(spec.name)}"]`);
+      const customInput = _findCustomInput(grid, spec.name);
       if (customInput) {
         customInput.hidden = true;
         customInput.value = "";
@@ -657,7 +673,7 @@ const WorkspaceViews = (() => {
     if (!grid || !activeModel) return features;
 
     for (const spec of activeModel.featureSchema || []) {
-      const el = grid.querySelector(`[data-feature-name="${CSS.escape(spec.name)}"]`);
+      const el = _findFeatureElement(grid, spec.name);
       if (!el) continue;
 
       if (spec.kind === "numeric") {
@@ -673,7 +689,7 @@ const WorkspaceViews = (() => {
         }
       } else if (el instanceof HTMLSelectElement) {
         if (el.value === "__custom__") {
-          const customInput = grid.querySelector(`[data-custom-for="${CSS.escape(spec.name)}"]`);
+          const customInput = _findCustomInput(grid, spec.name);
           const customVal = customInput ? customInput.value.trim() : "";
           features[spec.name] = customVal === "" ? null : customVal;
         } else {

@@ -29,6 +29,13 @@ def predict_from_bundle(bundle: dict[str, Any], raw_features: dict[str, Any]) ->
             continue
 
         if kind == "numeric":
+            if isinstance(raw_val, bool):
+                raise AppError(
+                    message=f"Feature '{name}' expects a numeric value (got boolean).",
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    error_code="invalid_feature_value",
+                    details={"feature": name, "expected": "numeric", "received": raw_val},
+                )
             try:
                 num_val = float(raw_val)
             except (TypeError, ValueError) as exc:
